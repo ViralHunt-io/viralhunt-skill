@@ -3,6 +3,18 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.44 (2026-11-15)
+
+- "The first conversation" has a free path. A free organization cannot connect accounts, so it cannot publish or save drafts
+  (`403 no_accounts`); the agent no longer proposes either to a free user. Instead, for 3 or 4 of the 24 daily queries: read the
+  organization's keywords from `context.php` (`niche_tags`) or ask the niche once, make ONE well-filtered trending or search call
+  and show the 3 best posts with why each works (3 days late, numbers hidden, said once and never invented), offer the best one
+  as a post on a template with `templates.php?slug=…&preview=1&variables={…}` (no query spent) and render it, then say once
+  what a paid plan opens, with the pricing link. Paid plans keep the state machine. `/viralhunt:start` follows the same split.
+- The Free plan paragraph lists what does not count against the 24 (templates, `context.php`, `news-categories.php`); the
+  `no_accounts` row and the "0 accounts" note say connecting needs a paid plan (Creator and up), not "Agency plans".
+- Mentions the app's "?" guided tour and the dashboard's Getting started checklist for people who want to look around.
+
 ## 1.6.43 (2026-11-12)
 
 - The links to viralhunt.io the agent hands the person (/claude to sign up, /pricing to upgrade, /webhooks) carry utm

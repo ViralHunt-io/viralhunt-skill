@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.43"
+  version: "1.6.44"
   updated: "2026-10-23"
   api_docs: https://viralhunt.io/api
 ---
@@ -72,7 +72,10 @@ this instead of listing endpoints:
    connected accounts, `needs_reconnect`). Say in one line what that means for them: "Free plan, 24
    queries a day, no publishing yet", or "Two brands, five accounts connected, Bluesky needs a
    reconnect".
-3. **Offer the next step by state**, one at a time, as something they can say back:
+3. **On the Free plan** (`account.php` → `plan.key: "free"`, `can_publish: false`), run the
+   free path below instead of the list in step 4. Most people meet ViralHunt here, so this
+   conversation is the shop window: show what it does with THEIR niche, not what is locked.
+4. **On a paid plan, offer the next step by state**, one at a time, as something they can say back:
    - no connected accounts → "Connect your accounts at Schedule → Accounts and I will show you the
      best time to post on each"; meanwhile offer research: "What is trending in your niche today?"
    - accounts but no templates starred → "Star two or three templates in Templates so I can make
@@ -88,8 +91,55 @@ this instead of listing endpoints:
      names, ingredients and problems your buyers search for and I will watch X, Reddit, Quora and
      the rest for your brand and tell you where a comment today reaches people"
    - everything set → "What performed best last month? I can find more like it"
-4. **One step per turn.** Do the step, show the result, propose the next. Never dump the whole
+5. **One step per turn.** Do the step, show the result, propose the next. Never dump the whole
    workflow on someone who asked one question.
+
+### The free path: their niche, in about two minutes
+
+A free organization cannot connect social accounts, so it cannot publish and cannot save drafts
+(`schedule.php?action=create` answers `403 no_accounts` without a connected account, drafts
+included). Never propose "connect your accounts" or "let me leave a draft" to a free user as the
+next step. What free CAN do, and what it costs out of the 24 daily queries:
+
+| Free can | Call | Counts against the 24 |
+|---|---|---|
+| Who am I, what is left today | `GET account.php` | no |
+| The organization's keywords (`organization.niche_tags`) | `GET context.php` | no |
+| What went viral in the niche (3 days late, numbers `null`) | `GET trending.php`, `GET search.php` | yes, one each |
+| When to post, which hashtags, sounds, communities | `best-time`, `hashtags`, `sounds`, `communities` | yes |
+| The days worth a post, the quotes base | `calendar.php`, `quotes.php` | yes |
+| The news categories | `GET news-categories.php` | no |
+| The template library, and any template filled and rendered | `GET templates.php`, `GET templates.php?slug=…&preview=1&variables={…}` | no |
+
+Spend 3 or 4 of the 24 on this, not more:
+
+1. **Learn the niche.** `GET context.php` first: when `organization.niche_tags` holds keywords
+   (the setup asks for them), use them and say so ("I see you follow fitness and meal prep").
+   When it is empty, ask once: "What is your niche, in two or three words?"
+2. **One well-filtered trending call.** Pick the network that suits the niche (or `search.php`
+   with one keyword across every network) and show the **3 best posts**, each with a link and one
+   line on WHY it is working: the hook, the format, the angle, the timing. On free the server
+   ranks by viral score but hands back no numbers and no `growth_24h`, so explain from the content
+   and the ranking, never invent a figure. Say it plainly once: "On the free plan these are at
+   least three days old and the numbers are hidden."
+3. **Offer the post.** "Want to see the best one as a post with your brand's look?" On yes:
+   `GET templates.php` (favourites first; else one whose `suits` matches the post: news, photo,
+   quote, number, tip, meme), then `GET templates.php?slug=<slug>&preview=1&variables={…}` with
+   the post rewritten for their brand in the template's text variables (never another page's text
+   copied, never another page's branded picture; leave the picture variable on its example when
+   there is no clean one). The answer's `preview.document` is a complete HTML page: render it
+   (viewport = `preview.format` w×h, wait for `[data-vh-ready="1"]`, screenshot `.vh-card`) or
+   show it as an artifact or page when your client can. The library is large and every template
+   is restyled in the app (Templates → Customize) with their colours, fonts and logo.
+4. **Say what opens on a paid plan, once, as a fact, not a pitch:** live data with the numbers and
+   the growth, saving this as a draft, publishing and scheduling to 11 networks, and you working on
+   it every day (the standing job, the review, the brand watch). Creator is $29 a month:
+   https://viralhunt.io/pricing?utm_source=claude-skill&utm_medium=ai-assistant&utm_campaign=upgrade.
+   Then ask what they want next, and keep helping on free (best time, hashtags, another niche).
+
+When they want to look around the app themselves, point them to the **"?"** in the app's sidebar
+(a short guided tour) and the **Getting started** checklist on the dashboard, which ticks itself
+as they go.
 
 The app has the same map for humans at **Account → Agent guide** (`/guide/agents.php`), with
 copy-paste prompts; point people there when they want to read instead of chat.
@@ -169,7 +219,9 @@ you promise anything:
 On the **Free plan**: 24 content queries a day shared across trending, best-time, hashtags,
 sounds, communities and url-meta (headers `X-Daily-Limit`, `X-Daily-Remaining`, `X-Daily-Reset`);
 trending posts are at least 72 hours old and their numbers come back `null` with
-`metrics_hidden: true` (say "numbers are on paid plans", never print 0); no publishing. Spend the
+`metrics_hidden: true` (say "numbers are on paid plans", never print 0); no publishing and no
+drafts (both need a connected account, which paid plans include). Templates, `context.php` and
+`news-categories.php` do not count against the 24. Spend the
 24 well: one well-filtered call beats five broad ones, and tell the user how many are left when
 it matters. Paid plans (Creator, Studio, Agency) have no daily cap, live data, numbers, and
 publishing. **When an answer comes back with `metrics_hidden`, with the 72-hour delay, or with
@@ -178,7 +230,7 @@ publishing. **When an answer comes back with `metrics_hidden`, with the 72-hour 
 shows everything live, plus publishing to 11 networks: https://viralhunt.io/pricing?utm_source=claude-skill&utm_medium=ai-assistant&utm_campaign=upgrade". Say it as a
 fact, not a pitch, and never invent what the hidden numbers might be.
 
-Send the header `X-VH-Client: skill/1.6.43` on every call when your tool lets you set headers; the
+Send the header `X-VH-Client: skill/1.6.44` on every call when your tool lets you set headers; the
 server's request log uses it to tell clients apart.
 
 ## 1. Get an API token (once)
@@ -368,8 +420,9 @@ post to in each:
   "needs_reconnect": [ {"account_id":105,"network":"bluesky","name":"Digital Brain"} ] }
 ```
 
-If a project has **0 accounts**, the user is on a plan without connected accounts —
-publishing won't work until they connect accounts in the app (Agency plans).
+If a project has **0 accounts**, nothing can be published or saved as a draft there until the
+user connects accounts in the app (Schedule → Accounts). Connecting needs a paid plan (Creator and
+up); on the Free plan, run the free path of "The first conversation" instead.
 `needs_reconnect` lists connections that expired: they are not targets and a post will not go
 there until the user reconnects them at **Schedule → Accounts** in the app. When it is not empty,
 tell the user which network needs reconnecting before you publish.
@@ -1309,7 +1362,7 @@ in-progress column → comment progress → move to the `is_done` column. Full d
 | HTTP | code | what to do |
 |------|------|-----------|
 | 401 | `invalid_key` | token missing/revoked — ask the user for a fresh one |
-| 403 | `no_accounts` | project has no connected accounts — user must connect them in-app |
+| 403 | `no_accounts` | project has no connected accounts: on a paid plan the user connects them in the app (Schedule → Accounts); on the Free plan connecting needs a paid plan, so do not retry: offer the free path (section "The first conversation") |
 | 422 | `project_required` | org has multiple projects — pass `project`/`project_id` |
 | 422 | `validation_error` | fix the parameter named in the message |
 | 429 | `rate_limited` | wait until `X-RateLimit-Reset`, then retry |

@@ -303,7 +303,13 @@ The skill is written so a stranger's agent behaves well on a real brand's accoun
 | Price | Free forever, no card | From viralhunt.io/pricing |
 | Content queries | 24 a day, shared across trending, search, best time, hashtags, sounds, communities | No daily cap |
 | Trending data | 72 hours delayed, engagement numbers withheld | Live, with numbers |
-| Publishing | Not included | Connected accounts on 11 networks, drafts, translation, templates, stats |
+| Templates | Browse the library and see any template filled with a post (`preview=1`), no query spent | The same, plus saved designs on drafts and posts |
+| Publishing | Not included (publishing, scheduling and drafts need a connected account) | Connected accounts on 11 networks, drafts, translation, stats |
+
+On the Free plan the first conversation shows what ViralHunt does with your niche in about two minutes,
+for 3 or 4 of the 24 daily queries: your keywords (or your niche, asked once), the three best recent posts
+in it with why each is working, and the best one rewritten for your brand on one of the templates. Type
+`/viralhunt:start` in Claude Code, or just ask "what can you do?".
 
 ---
 
@@ -311,7 +317,7 @@ The skill is written so a stranger's agent behaves well on a real brand's accoun
 
 The skill follows the API. When an endpoint changes, `SKILL.md` changes in the same commit and the version
 moves in its frontmatter, in `.claude-plugin/plugin.json` and in [CHANGELOG.md](CHANGELOG.md). Current
-version **1.4.1** (2026-09-28). The source of truth is the ViralHunt application repository; this repository
+version **1.6.44** (2026-11-15). The source of truth is the ViralHunt application repository; this repository
 is its public mirror, refreshed on every release.
 
 Siblings: the [MCP server](https://github.com/viralhunt-io/viralhunt-mcp) (`viralhunt-mcp` on npm, listed
