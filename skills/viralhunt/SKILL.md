@@ -18,8 +18,8 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.44"
-  updated: "2026-10-23"
+  version: "1.6.45"
+  updated: "2026-11-15"
   api_docs: https://viralhunt.io/api
 ---
 
@@ -96,10 +96,13 @@ this instead of listing endpoints:
 
 ### The free path: their niche, in about two minutes
 
-A free organization cannot connect social accounts, so it cannot publish and cannot save drafts
-(`schedule.php?action=create` answers `403 no_accounts` without a connected account, drafts
-included). Never propose "connect your accounts" or "let me leave a draft" to a free user as the
-next step. What free CAN do, and what it costs out of the 24 daily queries:
+A free organization cannot connect social accounts, so it cannot publish, schedule or send a post
+to Review. It CAN save up to **10 drafts a calendar month with no connected account** (since
+2026-11-15): `POST schedule.php` with `draft: true`, a `body`, and a `design` on one of its
+templates (or `media`), creates the draft with no targets; the person opens it in the app and
+edits its text and picture. `account.php` and `schedule.php?action=targets` carry `free_drafts`
+(`limit`, `used`, `remaining`, `resets_at`). Never propose "connect your accounts" to a free user
+as the next step. What free CAN do, and what it costs out of the 24 daily queries:
 
 | Free can | Call | Counts against the 24 |
 |---|---|---|
@@ -110,6 +113,7 @@ next step. What free CAN do, and what it costs out of the 24 daily queries:
 | The days worth a post, the quotes base | `calendar.php`, `quotes.php` | yes |
 | The news categories | `GET news-categories.php` | no |
 | The template library, and any template filled and rendered | `GET templates.php`, `GET templates.php?slug=…&preview=1&variables={…}` | no |
+| Save the post as a draft the person edits in the app (10 a month) | `POST schedule.php` `{draft: true, body, design}` | no (counts against the 10 drafts) |
 
 Spend 3 or 4 of the 24 on this, not more:
 
@@ -131,8 +135,14 @@ Spend 3 or 4 of the 24 on this, not more:
    (viewport = `preview.format` w×h, wait for `[data-vh-ready="1"]`, screenshot `.vh-card`) or
    show it as an artifact or page when your client can. The library is large and every template
    is restyled in the app (Templates → Customize) with their colours, fonts and logo.
+   **Then offer to save it:** "Want me to save it as a draft you can open and edit in the app?
+   You have N of 10 free drafts left this month." On yes, `POST schedule.php` with `draft: true`,
+   `project_id`, the rewritten `body` (the caption) and `design: {template, format, variables}`
+   (the same values as the preview); no `target_account_ids`, there are none. Hand over the
+   answer's `url` (and `design_url`) and `free_drafts.remaining`. `402 free_drafts_exhausted`
+   means the month's 10 are used: say when more come (`resets_at`) and do not retry.
 4. **Say what opens on a paid plan, once, as a fact, not a pitch:** live data with the numbers and
-   the growth, saving this as a draft, publishing and scheduling to 11 networks, and you working on
+   the growth, as many drafts as they need, publishing and scheduling to 11 networks, and you working on
    it every day (the standing job, the review, the brand watch). Creator is $29 a month:
    https://viralhunt.io/pricing?utm_source=claude-skill&utm_medium=ai-assistant&utm_campaign=upgrade.
    Then ask what they want next, and keep helping on free (best time, hashtags, another niche).
@@ -219,8 +229,9 @@ you promise anything:
 On the **Free plan**: 24 content queries a day shared across trending, best-time, hashtags,
 sounds, communities and url-meta (headers `X-Daily-Limit`, `X-Daily-Remaining`, `X-Daily-Reset`);
 trending posts are at least 72 hours old and their numbers come back `null` with
-`metrics_hidden: true` (say "numbers are on paid plans", never print 0); no publishing and no
-drafts (both need a connected account, which paid plans include). Templates, `context.php` and
+`metrics_hidden: true` (say "numbers are on paid plans", never print 0); 10 drafts a month with
+no connected account (`draft: true`), and no publishing, scheduling or Review (they need a
+connected account, which paid plans include; `submit` and `approve` answer `403 upgrade_required`). Templates, `context.php` and
 `news-categories.php` do not count against the 24. Spend the
 24 well: one well-filtered call beats five broad ones, and tell the user how many are left when
 it matters. Paid plans (Creator, Studio, Agency) have no daily cap, live data, numbers, and
@@ -230,7 +241,7 @@ publishing. **When an answer comes back with `metrics_hidden`, with the 72-hour 
 shows everything live, plus publishing to 11 networks: https://viralhunt.io/pricing?utm_source=claude-skill&utm_medium=ai-assistant&utm_campaign=upgrade". Say it as a
 fact, not a pitch, and never invent what the hidden numbers might be.
 
-Send the header `X-VH-Client: skill/1.6.44` on every call when your tool lets you set headers; the
+Send the header `X-VH-Client: skill/1.6.45` on every call when your tool lets you set headers; the
 server's request log uses it to tell clients apart.
 
 ## 1. Get an API token (once)
@@ -440,9 +451,10 @@ post to in each:
   "needs_reconnect": [ {"account_id":105,"network":"bluesky","name":"Digital Brain"} ] }
 ```
 
-If a project has **0 accounts**, nothing can be published or saved as a draft there until the
-user connects accounts in the app (Schedule → Accounts). Connecting needs a paid plan (Creator and
-up); on the Free plan, run the free path of "The first conversation" instead.
+If a project has **0 accounts**, nothing can be published there until the user connects accounts
+in the app (Schedule → Accounts). Connecting needs a paid plan (Creator and up); on the Free plan,
+run the free path of "The first conversation" instead, where a post can still be saved as one of
+the 10 free drafts a month (`draft: true`, no targets).
 `needs_reconnect` lists connections that expired: they are not targets and a post will not go
 there until the user reconnects them at **Schedule → Accounts** in the app. When it is not empty,
 tell the user which network needs reconnecting before you publish.
@@ -1382,7 +1394,9 @@ in-progress column → comment progress → move to the `is_done` column. Full d
 | HTTP | code | what to do |
 |------|------|-----------|
 | 401 | `invalid_key` | token missing/revoked — ask the user for a fresh one |
-| 403 | `no_accounts` | project has no connected accounts: on a paid plan the user connects them in the app (Schedule → Accounts); on the Free plan connecting needs a paid plan, so do not retry: offer the free path (section "The first conversation") |
+| 403 | `no_accounts` | project has no connected accounts: on a paid plan the user connects them in the app (Schedule → Accounts); on the Free plan connecting needs a paid plan, so do not retry the send: save it with `draft: true` (10 free drafts a month) or offer the free path (section "The first conversation") |
+| 403 | `upgrade_required` | the Free plan asked to publish, schedule, submit to Review or approve: say once that it needs a paid plan (Creator and up) with the pricing link; the draft stays saved |
+| 402 | `free_drafts_exhausted` | the Free plan used its 10 drafts this month: say when more come (`details.free_drafts.resets_at`) and what a paid plan opens; do not retry |
 | 422 | `project_required` | org has multiple projects — pass `project`/`project_id` |
 | 422 | `validation_error` | fix the parameter named in the message |
 | 429 | `rate_limited` | wait until `X-RateLimit-Reset`, then retry |

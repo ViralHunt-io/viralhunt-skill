@@ -3,6 +3,14 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.45 (2026-11-15)
+
+- The Free plan saves drafts: up to 10 a calendar month with no connected account (`POST schedule.php` with `draft: true`, a
+  `body` and a `design` on a template, no targets). The free path now ends with "want me to save it as a draft you can edit in
+  the app?" and hands over the draft's `url`. `account.php` and `targets` carry `free_drafts {limit, used, remaining, resets_at}`.
+- Publishing, scheduling, Review and approval stay paid: `submit` and `approve` on free answer `403 upgrade_required`, the
+  eleventh draft of the month `402 free_drafts_exhausted`. Error table rows for both.
+
 ## 1.6.44 (2026-11-15)
 
 - "The first conversation" has a free path. A free organization cannot connect accounts, so it cannot publish or save drafts
