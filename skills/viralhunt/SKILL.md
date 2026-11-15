@@ -351,6 +351,26 @@ must appear, in any order. Use `/trending` when the user wants ONE network with 
 and paging. A `total: 0` on a network means the corpus has nothing on it in that window: say so
 plainly, do not invent posts, and know that every search is logged and steers what we extract next.
 
+**When a keyword finds nothing: our agents go and search it.** When a `search.php` call (or a
+`trending.php` call with `keyword=`, page 1) matches fewer than 5 posts, the answer carries
+`searching`: `{queued, status, request_id, networks, eta_hours, notify, check, message}`. The
+always-on extension sweep now searches that keyword on `networks` (X, Instagram, TikTok, Facebook,
+Pinterest, Quora, Reddit), and when it finishes the person who searched is emailed (the organization
+owner when an agent asked) and every brand webhook and connected agent of the organization gets the
+event `search.ready` with the new posts per network and `api_call`, the request that reads them.
+- Relay `message` to the user **once**, as it is ("We have no recent posts for X yet. Our agents are
+  searching it now on ...; you will be notified when it finishes, usually within a few hours.").
+- **Never ask the same keyword again to make it search.** A repeat while the request is open answers
+  `queued: false, status: already_queued` with the same message and queues nothing;
+  `status: recently_searched` means the sweep looked in the last 6 hours and found little;
+  `status: not_swept` means that network is not searched on demand (use `search.php` instead).
+- Check later with `GET search-requests.php[?keyword=X][&status=open|done|all]` (it spends no
+  search): `status` queued / running / done / notified, per network `searched_at` and `new_posts`,
+  and `fetch`, the call that reads what was found. When it says notified (or your webhook received
+  `search.ready`), run that call once and show the user what came in.
+- The free plan's rules still apply: the search that found nothing counted against the daily quota,
+  and what the sweep brings in still shows 72 hours late with the numbers withheld.
+
 ## 3. When and where to post (best time, hashtags, sounds, communities)
 
 Four endpoints answer the questions that come right after "what is trending". Every one of them
