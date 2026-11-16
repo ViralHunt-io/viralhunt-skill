@@ -10,6 +10,8 @@ the skill is updated in the same commit as the endpoint it describes.
   reduced by the server; private and non-image addresses refused) and `action=post_image` (the picture a post will
   publish). All read only, no daily query. Section 9 and rule 8 of the working agreement: search, look, render, then draft.
 - `POST schedule.php?action=upload` also takes a JSON body with base64 (`data`, `filename`, `purpose`).
+- `GET templates.php?action=gallery`: the template gallery as ONE image (a numbered grid of up to 12, name and slug under
+  each) to show when the person wants to see or pick templates; `?slug=&preview=1` also returns the template as an image.
 
 ## 1.6.45 (2026-11-15)
 

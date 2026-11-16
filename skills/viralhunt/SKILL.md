@@ -1228,6 +1228,14 @@ produce are on-brand and pixel-exact. ViralHunt does **not** render them: you do
 4. After `create`, `GET media.php?action=post_image&id=N` (MCP `viralhunt_render_preview`) returns the
    picture the post will publish. Look at it, fix and look again, then hand it over.
 
+5. **Showing templates to the person:** `GET templates.php?action=gallery` (MCP `viralhunt_template_gallery`,
+   same filters as the list: `scope`, `category`, `favorites`, `assigned`+`project_id`, `page`) returns ONE image with
+   up to 12 templates drawn with their example values, numbered, name and slug under each, and `items[]` in that
+   order. When the person asks to see the gallery, pick a template or decide which to copy, show that image and let
+   them answer by number or name: never a table of names. `templates.php?slug=…&preview=1` (no `variables`) also
+   returns the template drawn as an `image`. A template not drawn yet shows a neutral tile: it is drawn the first
+   time someone in the organization opens the Templates page in the app.
+
 Nothing of this creates or changes a post, and none of it spends a daily query.
 
 **Static versus dynamic.** Every template answer carries three fields that say what is yours to
