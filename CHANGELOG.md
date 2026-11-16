@@ -3,6 +3,14 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.46 (2026-11-16)
+
+- Pictures for agents that cannot open URLs: `GET media.php?action=search` (Wikimedia Commons, with author, licence,
+  attribution and a credit line straight from Commons, plus a thumbnail), `action=fetch` (any public picture, read and
+  reduced by the server; private and non-image addresses refused) and `action=post_image` (the picture a post will
+  publish). All read only, no daily query. Section 9 and rule 8 of the working agreement: search, look, render, then draft.
+- `POST schedule.php?action=upload` also takes a JSON body with base64 (`data`, `filename`, `purpose`).
+
 ## 1.6.45 (2026-11-15)
 
 - The Free plan saves drafts: up to 10 a calendar month with no connected account (`POST schedule.php` with `draft: true`, a

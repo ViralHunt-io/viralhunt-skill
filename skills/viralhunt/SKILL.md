@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.45"
+  version: "1.6.46"
   updated: "2026-11-15"
   api_docs: https://viralhunt.io/api
 ---
@@ -241,7 +241,7 @@ publishing. **When an answer comes back with `metrics_hidden`, with the 72-hour 
 shows everything live, plus publishing to 11 networks: https://viralhunt.io/pricing?utm_source=claude-skill&utm_medium=ai-assistant&utm_campaign=upgrade". Say it as a
 fact, not a pitch, and never invent what the hidden numbers might be.
 
-Send the header `X-VH-Client: skill/1.6.45` on every call when your tool lets you set headers; the
+Send the header `X-VH-Client: skill/1.6.46` on every call when your tool lets you set headers; the
 server's request log uses it to tell clients apart.
 
 ## 1. Get an API token (once)
@@ -597,6 +597,16 @@ This is how a team works with an agent on ViralHunt. Follow it unless the person
    the one fact that matters, never the body cut at the limit, and the source or the long read in that
    account's `first_comment` where the network takes one. The person opens the draft to humanize, not to
    write the X version.
+8. **See every picture before you hand it over. You cannot open URLs** (in a cloud sandbox
+   viralhunt.io, Backblaze and Wikimedia are blocked), so the server reads pictures for you and
+   returns them as images you can look at. The order is: find a photo
+   (`viralhunt_search_images`, or `GET media.php?action=search&q=`), look at it at full size
+   (`viralhunt_fetch_image`, or `media.php?action=fetch&url=`), build the post on the template, and
+   after saving the draft look at the final picture (`viralhunt_render_preview`, or
+   `media.php?action=post_image&id=`) before you write the hand-over. Never pick a photo by its file
+   name, and never describe a picture you have not seen. A design that was never rendered answers
+   `409 not_rendered`: it renders when the person saves it in the editor or approves it; say so
+   in the hand-over instead of guessing what it looks like.
 
 ## 5b. Drafts and Review (the two stages before sending)
 
@@ -980,7 +990,9 @@ Threads 1 GB / 5 min, Instagram 300 MB, LinkedIn 5 GB / 15 min, TikTok 4 GB / 10
 If you have a local file instead of a URL:
 
 `POST schedule.php?action=upload` — multipart form field `file` (jpg/png/gif/webp/mp4/mov,
-up to 50 MB through the API). Returns `{ "url": "https://..." }`. Pass that URL in `media` on
+up to 50 MB through the API), or a JSON body `{"data": "<base64 or data: URL>", "filename": "card.png",
+"purpose": "brand"}` when you cannot send multipart (the MCP tool `viralhunt_upload_media` does this).
+Returns `{ "url": "https://..." }`. Pass that URL in `media` on
 create. Files go to the organization's cloud storage, never to the app server.
 
 A logo or a picture you will place INSIDE a design (a free image on a draft, a card or a
@@ -1200,6 +1212,23 @@ publishing", "translate to English", "make a picture"), and the task waits for y
 
 ViralHunt ships **layout templates** — HTML + CSS + a variable manifest — so the graphics you
 produce are on-brand and pixel-exact. ViralHunt does **not** render them: you do.
+
+**Pictures, when you cannot open URLs (the usual case in a cloud sandbox).** The photo for the
+`image` variable, and the finished card, are read by the SERVER and returned to you as images:
+
+1. `GET media.php?action=search&q=<what it shows>` (MCP `viralhunt_search_images`): Wikimedia Commons
+   files with a thumbnail you can see, `author`, `license`, `license_url`, `attribution_required`, a
+   ready `credit` line, size, `page_url` and `image_url`. The licence comes from Commons itself:
+   never use a result whose `license` is null (the templates' `license_must_be_verified` rule).
+2. `GET media.php?action=fetch&url=<image_url>` (MCP `viralhunt_fetch_image`): the photo at about
+   1000 px. Check it shows what the post says, carries no watermark or other brand's logo, and
+   survives the crop of the format you chose. Private, local and non-image addresses are refused.
+3. Build the post with `image_url` in the `image` variable and, when `attribution_required` is true,
+   the `credit` where the post credits the photo (the caption or the first comment).
+4. After `create`, `GET media.php?action=post_image&id=N` (MCP `viralhunt_render_preview`) returns the
+   picture the post will publish. Look at it, fix and look again, then hand it over.
+
+Nothing of this creates or changes a post, and none of it spends a daily query.
 
 **Static versus dynamic.** Every template answer carries three fields that say what is yours to
 touch: `dynamic` (the variables: the picture that changes with every post, the texts drawn on
