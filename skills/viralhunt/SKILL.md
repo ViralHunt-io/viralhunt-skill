@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.46"
+  version: "1.6.47"
   updated: "2026-11-15"
   api_docs: https://viralhunt.io/api
 ---
@@ -480,7 +480,7 @@ time, and get a yes before sending it (see Safety rules).
   "draft": true,                          // save it in Drafts instead of sending (see 5b); "stage": "draft" | "review" says the same in one word
   "assigned_to": 7,                       // the member who takes it over (an id from members.php): their board card, their notification
   "overrides": {                              // per network or per account_id: only what THAT account needs to differ
-    "bluesky": {"body": "the 300-character version", "thread": [{"body": "part 2"}, {"body": "part 3"}]},   // a thread: X and Threads natively, Bluesky and Mastodon as a reply chain
+    "bluesky": {"body": "the 300-character version", "thread": [{"body": "part 2"}, {"body": "part 3"}]},   // a thread: X, Threads and Bluesky natively (300 chars a part on Bluesky), Mastodon as a reply chain
     "12": {"media": ["https://…/other-picture.jpg"], "first_comment": "this account's own first comment"}
   },
   "card_id": 123,                         // the board card it comes from (optional)
@@ -674,8 +674,8 @@ project name, `url`, angle, what you verified, the decision you need. When the s
   takes a published target down from its network through PostProxy: the cleanup of a duplicate.
   Confirm on the network afterwards; PostProxy answers for its own record.
 - The `action` may travel in the JSON body (`{"action": "update", ...}`); the query string wins
-  when both are present. Bluesky takes no first comment or thread through PostProxy: the result
-  says `followups_unsupported` and nothing is attempted; put the link in the body there.
+  when both are present. Bluesky takes threads natively (since 2026-11-16) but no first comment through
+  PostProxy: a first comment there says `followups_unsupported` and is not attempted; put the link in the body.
 - **Assign the post to a person**: `assigned_to` (a member id from `members.php`; agents count) on
   `create` or `update`. The post's board card is assigned to them, they get the notification and see
   it in `my-cards.php`; `null` unassigns. `drafts&assigned_to=N` lists one member's posts; every
@@ -1235,6 +1235,13 @@ produce are on-brand and pixel-exact. ViralHunt does **not** render them: you do
    them answer by number or name: never a table of names. `templates.php?slug=…&preview=1` (no `variables`) also
    returns the template drawn as an `image`. A template not drawn yet shows a neutral tile: it is drawn the first
    time someone in the organization opens the Templates page in the app.
+
+6. **Carousels:** templates of category `carousel` have formats with `slides` (4 today). `templates.php?slug=…&preview=1`
+   answers `slides` and `slide_documents[]`, one document per slide in order (same viewport and wait as `document`). If you
+   can render: render each, upload the PNGs in order, create the post with `media` in that order and `carousel: true`. If
+   you cannot render: create the draft with the `design` and tell the person to open it in the editor and press Save, which
+   exports every slide (approving it on the Drafts page without slides sends them to the editor). Each slide carries ONE
+   idea; the cover is the hook, the last slide asks to save or follow. Fit the brand's `voice`, never the sample text.
 
 Nothing of this creates or changes a post, and none of it spends a daily query.
 

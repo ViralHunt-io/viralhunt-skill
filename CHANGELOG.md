@@ -3,6 +3,13 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.47 (2026-11-16)
+
+- Threads on Bluesky go natively (PostProxy's `thread` array), like X and Threads; 300 characters a part.
+- Carousel templates (category `carousel`, 4 slides): `preview=1` answers `slides` and `slide_documents[]`. Render each slide,
+  upload in order and create with `carousel: true`; or leave the draft with the `design` and the editor's Save exports every
+  slide. Section 9, point 6.
+
 ## 1.6.46 (2026-11-16)
 
 - Pictures for agents that cannot open URLs: `GET media.php?action=search` (Wikimedia Commons, with author, licence,
