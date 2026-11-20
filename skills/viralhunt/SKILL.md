@@ -18,8 +18,8 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.47"
-  updated: "2026-11-15"
+  version: "1.6.48"
+  updated: "2026-11-20"
   api_docs: https://viralhunt.io/api
 ---
 
@@ -1207,6 +1207,40 @@ publishing", "translate to English", "make a picture"), and the task waits for y
   instructions.
 - `410 task_closed` = answered already, canceled or expired; `422 validation_error` = the answer
   carried nothing usable (the message says what).
+
+## 8f. Repurpose: a link becomes a thread and a carousel, sent where each one fits
+
+One source (an article, a blog post, a video page, or pasted text or a transcript) becomes a plan written by
+ViralHunt's AI in the brand's voice: a thread for the networks that take threads (X, Threads, Bluesky,
+Mastodon) and a carousel for the ones that take carousels (Instagram, LinkedIn, Facebook, TikTok), plus,
+when asked, a single post, a short video script and quote cards. Each source counts one use of the
+month's allowance (`status` says how many are left).
+
+1. `GET repurpose.php?action=status`: `usage` (limit, used, remaining), the `brands` with their
+   accounts, and which networks take a thread or a carousel.
+2. `POST repurpose.php {action: "create", url, project_id, instructions, want: ["thread","carousel"]}`.
+   `instructions` is what the person asked for, in their words: angle, tone, audience, what to stress,
+   language. `want` limits the pieces (default: all five). It answers in 20 to 60 seconds with `job.plan`:
+   `pieces[]` of `{type: "thread", posts: [...], first_comment}` and `{type: "carousel", slides: [{title,
+   body}], caption}`. `text` instead of `url` takes pasted text (200 characters at least).
+3. Show the person the thread and the carousel before anything is sent. To change a piece, edit the plan
+   and `POST {action: "save", id, plan}`. `job.builder_url` opens the same job in the app's builder.
+4. **The thread:** `POST {action: "send", id, type: "thread", scheduled_at?}` makes one draft on every
+   thread account of the brand. The hook is the post, the rest is its thread, the source link goes in the
+   first comment, and the source's picture goes on the hook (a post with no media is refused). Omit
+   `account_ids` to use all of them.
+5. **The carousel, at the same time:** for each slide, `POST {action: "render_slide", id, template,
+   title, body}` gives `render` (html + css on one of the brand's templates). Render each to a PNG at the
+   template's format, upload it (`upload_png` with a data URL, or `schedule.php upload`), then
+   `POST {action: "send", id, type: "carousel", media: [the urls, in order], scheduled_at?}`. Without
+   rendering, `send` answers `422 needs_slides` with `builder_url`: tell the person to draw the slides
+   there in one click.
+6. Each `send` answers `post_id`, `targets` and `next`: an owner or admin token sends it with
+   `POST schedule.php {action: "approve", id}` (it goes out at `scheduled_at`, or add `now: true`). A
+   member or agent token puts it in Review with `{action: "submit", id}`. The thread and the carousel
+   are two independent posts, so both can be scheduled for the same hour.
+7. `402 upgrade_required` or `monthly_limit_reached` means no uses are left this month. Say so; never
+   retry.
 
 ## 9. Content templates (make the image, don't just write the caption)
 

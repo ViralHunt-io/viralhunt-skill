@@ -3,6 +3,13 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.48 (2026-11-20)
+
+- Repurpose for agents (section 8f, `/viralhunt:repurpose`): a link plus what the person wants becomes a thread
+  (X, Threads, Bluesky, Mastodon) and a carousel (Instagram, LinkedIn, Facebook, TikTok) in the brand's voice;
+  `send` makes one draft per piece on the accounts whose network takes it, then `approve` or `submit` as for any
+  draft.
+
 ## 1.6.47 (2026-11-16)
 
 - Threads on Bluesky go natively (PostProxy's `thread` array), like X and Threads; 300 characters a part.
