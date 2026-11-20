@@ -1220,7 +1220,8 @@ month's allowance (`status` says how many are left).
    accounts, and which networks take a thread or a carousel.
 2. `POST repurpose.php {action: "create", url, project_id, instructions, want: ["thread","carousel"]}`.
    `instructions` is what the person asked for, in their words: angle, tone, audience, what to stress,
-   language. `want` limits the pieces (default: all five). It answers in 20 to 60 seconds with `job.plan`:
+   language. `lang` is the language of the posts (`en` by default; `es`, `pt`, `fr`, `de`, `it`, or `brand` for the
+   brand's own). `want` limits the pieces (default: all five). It answers in 20 to 60 seconds with `job.plan`:
    `pieces[]` of `{type: "thread", posts: [...], first_comment}` and `{type: "carousel", slides: [{title,
    body}], caption}`. `text` instead of `url` takes pasted text (200 characters at least).
 3. Show the person the thread and the carousel before anything is sent. To change a piece, edit the plan
