@@ -1139,7 +1139,9 @@ the owners and admins by email and push, and to you through `brand.php`.
 - `GET brand.php?action=keywords&project_id=N` → the list with its networks and sweep state.
   `POST brand.php {action: "keywords", project_id, keywords: ["argan oil", "#haircare"], networks?:
   ["x","reddit","quora"], category?: "Hair care"}` (owner or admin token) replaces the list whole;
-  up to 40, and every keyword is machine time on every network, so only what the brand owns.
+  up to the plan's number (`max` in the keywords answer: Free 5, Creator 10, Studio 20, Agency 30,
+  Lifetime 10; a brand that already held more keeps its places), and every keyword is machine time on
+  every network, so only what the brand owns.
 - `POST brand.php {action: "run", project_id}` (owner or admin token) = "search now": every keyword
   of the brand is marked asked, the always-on machine picks them up within five minutes and the
   Reddit cron within 30. The answer and `status` carry `machine` (`extension_alive`,
