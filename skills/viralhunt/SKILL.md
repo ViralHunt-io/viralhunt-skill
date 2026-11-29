@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.49"
+  version: "1.6.50"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -308,6 +308,11 @@ means wait until the reset). All responses are JSON: `{"success":true,"data":{�
 - An unknown parameter is a `422 unknown_parameter` listing the accepted names, never ignored:
   there is no `topic=` or `section=`; the subject filter for news is `category=`, for social
   networks `keyword=` or `author=`.
+- **Pinterest boards.** A Pinterest account shows up in `targets.accounts[]` as one entry per board (`board: true`,
+  `name` = the board). They are shelves of ONE account, not accounts: a pin goes to the board that fits its subject.
+  Name the board(s) in `target_account_ids`. When you name none (no ids, or `networks: ["pinterest"]`), the post goes
+  to ONE board, the one with `default_board: true` (the owner stars it on the Accounts page), never to all of them.
+  Send the same pin to several boards only when the person asks for it.
 - Every account in `targets.accounts[]` carries `text_limit`, the hard limit of its network (X 280,
   Bluesky 300, Threads 500…); `media_limits[network].text` is the same table. Write the short copy
   for those accounts in `overrides` instead of letting the network cut.
@@ -474,8 +479,8 @@ time, and get a yes before sending it (see Safety rules).
   "project": "My Brand",              // or "project_id": 1 — REQUIRED if the org has >1 project
   "body": "Your caption text",
   "media": ["https://.../image_or_video.mp4"],   // public URLs; optional if body is set
-  "target_account_ids": [12, 15],     // omit = ALL accounts in the project
-  "networks": ["instagram","facebook"],// alternative to target_account_ids
+  "target_account_ids": [12, 15],     // omit = ALL accounts in the project (Pinterest: only its default board)
+  "networks": ["instagram","facebook"],// alternative to target_account_ids ("pinterest" = its default board)
   "scheduled_at": "2026-08-01T15:30:00Z", // ISO-8601 UTC; omit = publish immediately
   "first_comment": "Link in comments 👇",  // optional; posted as the first comment
   "author_notes": "Source: https://doi.org/10.1038/… (the paper). Picture: our own render.",  // for the reviewer, NEVER published: the source link goes here, not in body (a link in the body cuts the reach)

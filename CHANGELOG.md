@@ -3,6 +3,12 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.50 (2026-11-29)
+
+- Pinterest boards are places inside one account. `targets.accounts[]` marks them `board: true` and one of them
+  `default_board: true`. A create that names no account (or `networks: ["pinterest"]`) goes to the default board only;
+  it used to go to every board, one pin each. Name boards in `target_account_ids` to choose.
+
 ## 1.6.49 (2026-11-29)
 
 - The comments inbox (section 8g, `/viralhunt:comments`): `GET social-comments.php` lists what people commented on the
