@@ -12,3 +12,4 @@ Use the `viralhunt` skill, section 8g. The user asked: $ARGUMENTS
 5. Send (`{action: "reply", id, body}`) only when the user told you to send that reply, and only if the token has permission to publish; on `403 insufficient_scope`, propose instead and say why.
 6. If `counts.unclassified` is above zero and the user wants the inbox organized, classify them (point 8 of the section: sentiment, intent, the brand's tags), in batches of 50.
 7. Offer to close in one call (`{action: "done", ids}`) the comments that need no answer: praise, emoji, spam. Never hide a complaint.
+8. When replies were sent, end with the record: `GET social-comments.php?action=sent&who=me&days=1` and give the user each reply with its link (`links.reply`, else `links.comment`, else `links.post`); name any with `status: failed`.
