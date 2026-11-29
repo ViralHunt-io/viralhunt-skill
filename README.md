@@ -54,7 +54,7 @@ Cline, a custom LLM loop) how to use that API well and safely. The same API is a
 /plugin marketplace add viralhunt-io/viralhunt-skill
 /plugin install viralhunt@viralhunt
 ```
-Then `/viralhunt:start` introduces ViralHunt and proposes your first step; `/viralhunt:trending`, `/viralhunt:job`, `/viralhunt:review`, `/viralhunt:publish` and `/viralhunt:stats` jump straight into each workflow. From a shell:
+Then `/viralhunt:start` introduces ViralHunt and proposes your first step; `/viralhunt:trending`, `/viralhunt:job`, `/viralhunt:review`, `/viralhunt:publish`, `/viralhunt:comments` and `/viralhunt:stats` jump straight into each workflow. From a shell:
 `claude plugin marketplace add viralhunt-io/viralhunt-skill` and `claude plugin install viralhunt@viralhunt`.
 
 **skills.sh**
@@ -319,7 +319,7 @@ as a draft you open and edit in the app. Type
 
 The skill follows the API. When an endpoint changes, `SKILL.md` changes in the same commit and the version
 moves in its frontmatter, in `.claude-plugin/plugin.json` and in [CHANGELOG.md](CHANGELOG.md). Current
-version **1.6.46** (2026-11-16). The source of truth is the ViralHunt application repository; this repository
+version **1.6.49** (2026-11-29). The source of truth is the ViralHunt application repository; this repository
 is its public mirror, refreshed on every release.
 
 Siblings: the [MCP server](https://github.com/viralhunt-io/viralhunt-mcp) (`viralhunt-mcp` on npm, listed
