@@ -10,7 +10,8 @@ the skill is updated in the same commit as the endpoint it describes.
   it used to go to every board, one pin each. Name boards in `target_account_ids` to choose.
 - `GET social-comments.php?action=sent`: the record of every reply that left ViralHunt, with who sent it (agent or
   person), through what (web | api and the client), its status on the network and links to see the reply, the comment
-  and the post. `who=me` is what this token's member sent. Every reply now stores its channel.
+  and the post. `who=me` is what this token's member sent; `report=1` adds the numbers (per day, per network, per kind
+  of comment, published or refused, median wait). Every reply now stores its channel.
 
 ## 1.6.49 (2026-11-29)
 
