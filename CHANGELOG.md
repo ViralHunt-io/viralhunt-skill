@@ -3,6 +3,13 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.52 (2026-11-30)
+
+- Section 8f: Repurpose is also one MCP tool, `viralhunt_repurpose` (status, create, save, render_slide, send, list, get), on the
+  npm server and on the HTTP connector, so Claude, ChatGPT or any MCP client can write a plan. When you cannot render a
+  slide to a PNG, hand the person `builder_url`: the builder draws the carousel on the brand's template, and now has
+  "Download the slides (PNG)" and "Copy the thread".
+
 ## 1.6.51 (2026-11-30)
 
 - Repurpose, `engine: "self"`: you write the plan. `create` answers `write_it_yourself` (`rules`, `source` with its

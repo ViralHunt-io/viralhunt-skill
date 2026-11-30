@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.51"
+  version: "1.6.52"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -1225,6 +1225,11 @@ ViralHunt's AI in the brand's voice: a thread for the networks that take threads
 Mastodon) and a carousel for the ones that take carousels (Instagram, LinkedIn, Facebook, TikTok), plus,
 when asked, a single post, a short video script and quote cards. Each source counts one use of the
 month's allowance (`status` says how many are left).
+
+**Through the MCP it is one tool, `viralhunt_repurpose`**, with the same steps as its `action`: `status`, `create`,
+`save`, `render_slide`, `send`, `list`, `get`. When you cannot turn HTML into a PNG (a chat client with no code
+runner), write and save the plan, send the thread, and give the person `job.builder_url`: the builder draws the
+carousel on the brand's template, and the person edits it, downloads the slides and copies the thread there.
 
 1. `GET repurpose.php?action=status`: `usage` (limit, used, remaining), the `brands` with their
    accounts, and which networks take a thread or a carousel.
