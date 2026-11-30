@@ -3,6 +3,11 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.53 (2026-11-30)
+
+- Free plan: a new free account starts with a one-time live preview (real numbers and live posts for its first 10 searches or
+  48 hours). Answers carry `data.preview` with a message for the person; say it once, during the preview and when it ends.
+
 ## 1.6.52 (2026-11-30)
 
 - Section 8f: Repurpose is also one MCP tool, `viralhunt_repurpose` (status, create, save, render_slide, send, list, get), on the
