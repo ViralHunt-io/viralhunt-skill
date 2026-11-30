@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.50"
+  version: "1.6.51"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -1234,6 +1234,11 @@ month's allowance (`status` says how many are left).
    brand's own). `want` limits the pieces (default: all five). It answers in 20 to 60 seconds with `job.plan`:
    `pieces[]` of `{type: "thread", posts: [...], first_comment}` and `{type: "carousel", slides: [{title,
    body}], caption}`. `text` instead of `url` takes pasted text (200 characters at least).
+   **You can write the plan yourself.** With `engine: "self"` the create reads the source and its pictures, counts the
+   use and answers `write_it_yourself` instead of a plan: `rules` (the planner's own rules), `source` (the text with
+   its pictures numbered) and `shape`. Write the plan and `POST {action: "save", id, plan}`: picture numbers become
+   urls and the job turns ready. **On a Lifetime plan this is always what happens** (ViralHunt AI is part of the
+   monthly plans), and `refine` answers `403 own_agent_only`: change the plan yourself and save it again.
 3. Show the person the thread and the carousel before anything is sent. To change a piece, edit the plan
    and `POST {action: "save", id, plan}`. `job.builder_url` opens the same job in the app's builder.
 4. **The thread:** `POST {action: "send", id, type: "thread", scheduled_at?}` makes one draft on every

@@ -3,6 +3,12 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.51 (2026-11-30)
+
+- Repurpose, `engine: "self"`: you write the plan. `create` answers `write_it_yourself` (`rules`, `source` with its
+  pictures numbered, `shape`) and `save` makes the job ready, turning picture numbers into urls. A Lifetime plan always
+  gets it, because ViralHunt AI is part of the monthly plans; there `refine` answers `403 own_agent_only`.
+
 ## 1.6.50 (2026-11-29)
 
 - Pinterest boards are places inside one account. `targets.accounts[]` marks them `board: true` and one of them
