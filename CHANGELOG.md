@@ -3,6 +3,13 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.54 (2026-12-01)
+
+- Section 6: a video (or any file over about 1 MB) is uploaded in parts with `POST schedule.php?action=upload_chunk`
+  (`filename`, `index`, `total`, `upload_id` from the first answer; the body is the bytes of the part). One request only carries
+  `targets.upload_max_bytes`, which refused every short video. `targets` now also returns `upload_chunk_bytes` and
+  `upload_chunked_max_bytes`. New errors `chunk_too_large` and `out_of_order`.
+
 ## 1.6.53 (2026-11-30)
 
 - Free plan: a new free account starts with a one-time live preview (real numbers and live posts for its first 10 searches or

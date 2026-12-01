@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.53"
+  version: "1.6.54"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -1002,8 +1002,32 @@ Threads 1 GB / 5 min, Instagram 300 MB, LinkedIn 5 GB / 15 min, TikTok 4 GB / 10
 
 If you have a local file instead of a URL:
 
-`POST schedule.php?action=upload` — multipart form field `file` (jpg/png/gif/webp/mp4/mov,
-up to 50 MB through the API), or a JSON body `{"data": "<base64 or data: URL>", "filename": "card.png",
+**A video, or any file over about 1 MB: send it in parts.** One request carries only what
+`targets.upload_max_bytes` says (a couple of MB on most days), so a short video never fits in one.
+`POST schedule.php?action=upload_chunk&filename=clip.mp4&index=N&total=T` with the bytes of that
+part as the body (`Content-Type: application/octet-stream`); each part at most
+`targets.upload_chunk_bytes` (4 MB is always safe), the whole file up to
+`targets.upload_chunked_max_bytes`. The first answer carries `upload_id`: pass it on every later
+part. Send the parts in order; the last answer carries `{ "url", "type", "bytes" }`.
+
+```bash
+split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
+for f in part_*; do
+  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.54" \
+    -H "Content-Type: application/octet-stream" --data-binary @"$f" \
+    "$VH_API/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
+  [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')
+  i=$((i+1))
+done ; echo "$OUT"     # the last answer: {"success":true,"data":{"url":"https://…","type":"video",…}}
+```
+
+A part whose answer you did not get can be sent again: it is not stored twice (`repeated: true`),
+and the last part sent again answers the same url. `409 out_of_order` carries
+`details.expected_index`; `404 upload_not_found` means start again from index 0. A part may also
+go as a multipart field `file`, but then it is bounded by `chunk_bytes_multipart` (smaller).
+
+A small picture in one request: `POST schedule.php?action=upload` — multipart form field `file`
+(jpg/png/gif/webp/mp4/mov, up to `targets.upload_max_bytes`), or a JSON body `{"data": "<base64 or data: URL>", "filename": "card.png",
 "purpose": "brand"}` when you cannot send multipart (the MCP tool `viralhunt_upload_media` does this).
 Returns `{ "url": "https://..." }`. Pass that URL in `media` on
 create. Files go to the organization's cloud storage, never to the app server.
@@ -1593,7 +1617,9 @@ in-progress column → comment progress → move to the `is_done` column. Full d
 | 403 | `insufficient_scope` | the token's permission group (reader, writer, reviewer, publisher, full) lacks what this call needs (`details.required`); say which group would do and do not retry. `GET /account` shows the token's own group under `permissions` |
 | 409 | `not_approvable` | the draft is blocked by its last review, or is not a draft any more; re-read it |
 | 409 | `not_editable` / `already_published` | the post is publishing or published; re-fetch and tell the user |
-| 413 | `upload_too_large` | over the server's limit (`targets.upload_max_bytes`, `details.upload_max_bytes`, `details.post_max_size`): compress the file or host it at a public URL and pass it in `media` |
+| 413 | `upload_too_large` | over what one request carries (`targets.upload_max_bytes`): send the file in parts with `upload_chunk` (section 6), or host it at a public URL and pass it in `media` |
+| 413 | `chunk_too_large` | one part of `upload_chunk` is over `details.chunk_bytes`: cut smaller parts (4 MB is always safe) |
+| 409 | `out_of_order` | a part of `upload_chunk` arrived before the one expected: send `details.expected_index` next |
 | 400 | `upload_not_parsed` | the body arrived under the limits but PHP parsed no file: cut short or slower than `max_input_time`; not the size. Retry once; if it repeats, pass a public URL in `media` |
 | 422 | `text_too_long` | the text passes a network's limit (`details.blockers[]`: network, account, length, limit, over): send that account's short copy in `overrides`, drop the account, or save a draft |
 | 503 | `assignment_unavailable` | `assigned_to` needs the board cards of posts; the server has not run that migration |
