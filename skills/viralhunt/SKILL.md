@@ -238,9 +238,9 @@ connected account, which paid plans include; `submit` and `approve` answer `403 
 `news-categories.php` do not count against the 24. Spend the
 24 well: one well-filtered call beats five broad ones, and tell the user how many are left when
 it matters. Paid plans (Creator, Studio, Agency) have no daily cap, live data, numbers, and
-publishing. **A new free account starts with a one-time live preview**: its first
-searches (10, or 48 hours from the first) return live posts with their real numbers, exactly what a paid plan sees. While it
-runs, and on the answers after it ends, `data.preview` carries `{active, reads_left, hours_left, message}`: do what
+publishing. **A free account may be inside a one-time live preview** (its first searches return live posts with their
+real numbers, what a paid plan sees). You know it only from the answer: when one carries `data.preview`
+`{active, reads_left, hours_left, message}`, during the preview or after it ended, do what
 `preview.message` says, once (during it: "these live numbers are a preview, N searches left"; after it: "the preview is over,
 the free plan shows posts three days old without numbers"). Never present preview numbers as what the free plan gives.
 **When an answer comes back with `metrics_hidden`, with the 72-hour delay, or with
