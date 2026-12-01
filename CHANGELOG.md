@@ -3,6 +3,12 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.55 (2026-12-01)
+
+- YouTube titles: `overrides[account_id].title` (100 characters) is the title of the video on that YouTube account (and, optionally,
+  of a Pinterest pin). Without one, the first line of the account's text is used, so a video never goes out as "Untitled".
+  `targets.accounts[].title_max` marks the accounts that take a title; `publishes[].title` / `title_from` show what will go out.
+
 ## 1.6.54 (2026-12-01)
 
 - Section 6: a video (or any file over about 1 MB) is uploaded in parts with `POST schedule.php?action=upload_chunk`

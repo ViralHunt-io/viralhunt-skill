@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.54"
+  version: "1.6.55"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -717,7 +717,14 @@ project name, `url`, angle, what you verified, the decision you need. When the s
   first comment; `""` = this account posts no first comment at all; text = its own. To remove a comment
   from one account send `"first_comment": ""`, never drop the key (dropping it means inherit, and the
   post's own comment goes out; post 1012). The sync records where each posted comment came from.
-- Per account, `overrides[account_id]` may carry `body`, `media`, `first_comment` (that account's own,
+- **A YouTube video needs a title.** YouTube shows it in search and in suggested videos; the post's text is the
+  description. Pass it as `overrides[<youtube account_id>].title` (100 characters; `targets.accounts[].title_max`
+  marks the accounts that take one). Without one, the first line of the text that account sends becomes the title
+  (links and trailing hashtags taken off), so write that first line as a title. A Pinterest pin takes an optional
+  `title` the same way. `drafts` rows and `get` show the result per account in `publishes[].title` and `title_from`
+  (`override` or `first_line`). On `update`, an account's entry replaces that account's whole copy: send its `body`
+  together with its `title` when it has one.
+- Per account, `overrides[account_id]` may carry `body`, `title`, `media`, `first_comment` (that account's own,
   instead of the post's) and `thread` (its own thread). Lengths: X 280, Bluesky 300, Threads 500,
   Mastodon 500, LinkedIn 3000, Instagram and TikTok 2200: write the short version for the short
   networks instead of letting them cut the text. On `update`, `overrides` is MERGED per key: send only the
@@ -1013,7 +1020,7 @@ part. Send the parts in order; the last answer carries `{ "url", "type", "bytes"
 ```bash
 split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
 for f in part_*; do
-  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.54" \
+  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.55" \
     -H "Content-Type: application/octet-stream" --data-binary @"$f" \
     "$VH_API/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
   [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')
