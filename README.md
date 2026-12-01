@@ -253,7 +253,7 @@ refused **for that network only**, with the numbers in the answer; the post stil
 | `POST schedule.php?action=translate` | The same post in a linked project's language: the app adapts the texts, the template re-renders |
 | `GET schedule.php?action=edit_log` | Every change a person made to drafts after the agent left them: field, before, after, who. The agent's lesson |
 | `POST schedule.php?action=update` | Edit a draft (anything, including the rendered `png`) or a still-scheduled post |
-| `GET schedule.php?action=get` · `sync` · `cancel` · `upload` | Status with each network's own reason when it refused (`partial`, `failed`, retries), refresh from the networks, cancel, upload a file up to 50 MB |
+| `GET schedule.php?action=get` · `sync` · `cancel` · `upload` | Status with each network's own reason when it refused (`partial`, `failed`, retries), refresh from the networks, cancel, upload a file (a video goes in parts with `upload_chunk`; the sizes are in `targets`) |
 | `GET stats.php` | What performed: the networks' engagement numbers for the published posts, by network, by brand, top posts |
 
 </details>
