@@ -3,6 +3,10 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.58 (2026-12-02)
+
+- `branded_content` also works on X (its paid partnership label). The other networks take no commercial disclosure through the API.
+
 ## 1.6.57 (2026-12-02)
 
 - New section "What each network takes": the table of everything `overrides` carries per account (body, title, media, first

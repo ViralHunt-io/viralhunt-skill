@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.57"
+  version: "1.6.58"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -583,11 +583,13 @@ network (`overrides.tiktok`, `overrides.youtube`):
 | `media` | every network | that account's own pictures or video |
 | `first_comment` | Facebook, Instagram, Threads, YouTube, Mastodon | absent = the post's, `""` = none on this account, text = its own |
 | `thread` | X, Threads, Bluesky (sent with the post), Mastodon (replies after it) | that account's own thread |
-| `branded_content` | TikTok | `true` = TikTok's "Branded content": a paid partnership promoting another business |
+| `branded_content` | TikTok, X | `true` = a paid partnership promoting another business: TikTok's "Branded content", X's paid partnership label |
 | `own_brand` | TikTok | `true` = "Your brand": promoting yourself or your own business |
 | `ai_generated` | TikTok videos | `true` = labelled as made with AI |
 
-The TikTok switches are off unless you send `true`. Turn one on only when the person tells you the post is sponsored
+No other network takes a commercial disclosure through the API: on Instagram, Facebook, YouTube, Threads, LinkedIn,
+Pinterest and Bluesky the person adds it by hand, so say so before sending a sponsored post there.
+The switches are off unless you send `true`. Turn one on only when the person tells you the post is sponsored
 or AI-made; when a post reads like an ad and nobody said, ask. Not available today: privacy other than public, YouTube
 tags, category, playlist and thumbnail, Stories, collaborators, location tags, alt text, a destination link on a pin,
 sending a TikTok video to the creator's inbox as a draft. Say so instead of promising them.
@@ -1053,7 +1055,7 @@ part. Send the parts in order; the last answer carries `{ "url", "type", "bytes"
 ```bash
 split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
 for f in part_*; do
-  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.57" \
+  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.58" \
     -H "Content-Type: application/octet-stream" --data-binary @"$f" \
     "$VH_API/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
   [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')
