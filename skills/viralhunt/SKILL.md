@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.55"
+  version: "1.6.56"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -724,6 +724,13 @@ project name, `url`, angle, what you verified, the decision you need. When the s
   `title` the same way. `drafts` rows and `get` show the result per account in `publishes[].title` and `title_from`
   (`override` or `first_line`). On `update`, an account's entry replaces that account's whole copy: send its `body`
   together with its `title` when it has one.
+- **TikTok, "Disclose commercial content".** A paid partnership must say so. On a TikTok account (or under the key
+  `"tiktok"`, for every TikTok account of the post) `overrides` may carry `"branded_content": true` (a paid partnership
+  promoting another business: TikTok's "Branded content"), `"own_brand": true` (promoting yourself or your own business:
+  "Your brand") and `"ai_generated": true` (videos only). Each is off unless you send `true`. Ask the person which one
+  applies when the post is sponsored; never switch one on by yourself. `targets.accounts[].disclosure` lists the switches
+  on TikTok accounts, and `publishes[].disclosure` shows what a draft will declare. The caption goes out exactly as
+  written: line breaks, hashtags and @mentions included.
 - Per account, `overrides[account_id]` may carry `body`, `title`, `media`, `first_comment` (that account's own,
   instead of the post's) and `thread` (its own thread). Lengths: X 280, Bluesky 300, Threads 500,
   Mastodon 500, LinkedIn 3000, Instagram and TikTok 2200: write the short version for the short
@@ -1020,7 +1027,7 @@ part. Send the parts in order; the last answer carries `{ "url", "type", "bytes"
 ```bash
 split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
 for f in part_*; do
-  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.55" \
+  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.56" \
     -H "Content-Type: application/octet-stream" --data-binary @"$f" \
     "$VH_API/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
   [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')

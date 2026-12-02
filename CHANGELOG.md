@@ -3,6 +3,11 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.56 (2026-12-02)
+
+- TikTok commercial content disclosure: `overrides[account_id]` (or `overrides.tiktok`) takes `branded_content`, `own_brand` and
+  `ai_generated` (booleans, off unless `true`). `targets.accounts[].disclosure` and `publishes[].disclosure` report them.
+
 ## 1.6.55 (2026-12-01)
 
 - YouTube titles: `overrides[account_id].title` (100 characters) is the title of the video on that YouTube account (and, optionally,
