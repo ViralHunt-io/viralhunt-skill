@@ -3,6 +3,11 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.57 (2026-12-02)
+
+- New section "What each network takes": the table of everything `overrides` carries per account (body, title, media, first
+  comment, thread, TikTok switches) and what is not available. `targets.network_options` returns the same table from the API.
+
 ## 1.6.56 (2026-12-02)
 
 - TikTok commercial content disclosure: `overrides[account_id]` (or `overrides.tiktok`) takes `branded_content`, `own_brand` and

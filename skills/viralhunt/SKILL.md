@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.56"
+  version: "1.6.57"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -566,6 +566,32 @@ after it went out (the live post on the network is the record; the queue keeps a
 the files of a draft nobody finished go after 7 days. Never reuse a media URL from an old post:
 upload again (section 6) or pass a `design`.
 
+## 5·options. What each network takes
+
+Read `targets.network_options` instead of remembering this table: it is built from the rules the send obeys, and it is
+what the API docs page prints. Per network it gives `text_max`, `title` (`max` and what is used without one),
+`first_comment`, `thread` (`native` or `reply_chain`), `switches`, `target` (the account, or a place inside it),
+`images_max`, `video_seconds`, `video_mb` and `automatic` (what ViralHunt does by itself there).
+
+Everything per account travels in `overrides["<account_id>"]`, or under the network's name for every account of that
+network (`overrides.tiktok`, `overrides.youtube`):
+
+| In `overrides` | Where it applies | What it is |
+|---|---|---|
+| `body` | every network | that account's own text (the short copy for X 280, Bluesky 300, Threads 500) |
+| `title` | YouTube, Pinterest | the video's or the pin's title, 100 characters. YouTube without one takes the first line of the text |
+| `media` | every network | that account's own pictures or video |
+| `first_comment` | Facebook, Instagram, Threads, YouTube, Mastodon | absent = the post's, `""` = none on this account, text = its own |
+| `thread` | X, Threads, Bluesky (sent with the post), Mastodon (replies after it) | that account's own thread |
+| `branded_content` | TikTok | `true` = TikTok's "Branded content": a paid partnership promoting another business |
+| `own_brand` | TikTok | `true` = "Your brand": promoting yourself or your own business |
+| `ai_generated` | TikTok videos | `true` = labelled as made with AI |
+
+The TikTok switches are off unless you send `true`. Turn one on only when the person tells you the post is sponsored
+or AI-made; when a post reads like an ad and nobody said, ask. Not available today: privacy other than public, YouTube
+tags, category, playlist and thumbnail, Stories, collaborators, location tags, alt text, a destination link on a pin,
+sending a TikTok video to the creator's inbox as a draft. Say so instead of promising them.
+
 ## 5a. The working agreement: how you hand a post over
 
 This is how a team works with an agent on ViralHunt. Follow it unless the person says otherwise.
@@ -1027,7 +1053,7 @@ part. Send the parts in order; the last answer carries `{ "url", "type", "bytes"
 ```bash
 split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
 for f in part_*; do
-  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.56" \
+  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.57" \
     -H "Content-Type: application/octet-stream" --data-binary @"$f" \
     "$VH_API/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
   [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')
