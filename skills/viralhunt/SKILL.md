@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.58"
+  version: "1.6.59"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -611,6 +611,17 @@ This is how a team works with an agent on ViralHunt. Follow it unless the person
    variables) in the post: the PNG you rendered alone is a flat file nobody can edit in the app (the
    answer says `picture_editable: false`; `update {id, design}` repairs it). Pass both: the PNG in
    `media` so it shows at once, the `design` so the person can fix a word or swap the photo.
+   **A picture you drew with your own HTML travels with its layout.** When no template fits and you
+   draw the image yourself (your own HTML and CSS, whatever renders it), send that layout with the
+   post: `"design": {"html": "<the document or a fragment>", "css": "...", "width": 1080, "height": 1350}`,
+   next to the PNG in `media`. ViralHunt stores it as that post's own one-use template (never in the
+   gallery), so the person opens it in the editor (`design_url`) and changes its texts, pictures and
+   look instead of asking you to draw it again. The texts and the https pictures of your HTML become
+   the editor's fields by themselves (`design_inline.slots` in the answer); write `{{name}}`
+   placeholders and pass `variables` when you want to name the fields yourself. A layout carries no
+   code: scripts, frames and event handlers are removed (`design_inline.removed`), fonts come from
+   Google Fonts, pictures by https URL, html and css 256 KB each. `update {id, design: {html, ...}}`
+   repairs a post that went out as a flat PNG. A layout you will use again is a template (section 9).
 2. **Do not send it to Review unless asked.** The person opens the draft, changes what they want and
    schedules it. `submit` only when they tell you to.
 3. **Hand it over in ONE short message, five lines:** the post id and the project name
@@ -1055,7 +1066,7 @@ part. Send the parts in order; the last answer carries `{ "url", "type", "bytes"
 ```bash
 split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
 for f in part_*; do
-  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.58" \
+  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.59" \
     -H "Content-Type: application/octet-stream" --data-binary @"$f" \
     "$VH_API/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
   [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')

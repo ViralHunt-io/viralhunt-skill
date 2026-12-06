@@ -3,6 +3,12 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.59 (2026-12-05)
+
+- A picture drawn with your own HTML travels with its layout: `design {html, css, width, height}` on `create` and `update`.
+  ViralHunt stores it as that post's own one-use template, so the person edits its texts, pictures and look in the editor.
+  The answer carries `design_inline` (the fields the editor shows, what was removed).
+
 ## 1.6.58 (2026-12-02)
 
 - `branded_content` also works on X (its paid partnership label). The other networks take no commercial disclosure through the API.
