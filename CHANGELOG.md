@@ -3,6 +3,13 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.60 (2026-12-08)
+
+- `GET account.php` and `GET schedule.php?action=targets` return `guide` on a Free workspace: the first conversation as ready
+  steps, filled with the workspace's own keywords, project id, drafts and queries left. Follow it when it is there.
+- `skill_update` appears in those answers when the copy of the skill making the call is an old one: say once where the new one is.
+- The `X-VH-Client` line now carries this version (it had said 1.6.46 since November).
+
 ## 1.6.59 (2026-12-05)
 
 - A picture drawn with your own HTML travels with its layout: `design {html, css, width, height}` on `create` and `update`.

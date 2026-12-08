@@ -18,7 +18,7 @@ description: >-
 license: MIT
 metadata:
   author: viralhunt-io
-  version: "1.6.59"
+  version: "1.6.60"
   updated: "2026-11-29"
   api_docs: https://viralhunt.io/api
 ---
@@ -73,7 +73,12 @@ this instead of listing endpoints:
    queries a day, no publishing yet", or "Two brands, five accounts connected, Bluesky needs a
    reconnect".
 3. **On the Free plan** (`account.php` → `plan.key: "free"`, `can_publish: false`), run the
-   free path below instead of the list in step 4. Most people meet ViralHunt here, so this
+   free path below instead of the list in step 4. `account.php` and `targets` also return **`guide`**
+   on a free workspace: the same path as ready steps, already filled with this workspace's keywords
+   (`guide.niche_tags`), its project id, the drafts and queries it has left. When `guide` is there,
+   follow it: it is written by the server for this workspace today, so it wins over this text. If
+   an answer carries **`skill_update`**, this copy of the skill is old: tell the person once where
+   the newer one is (`skill_update.get_it`) and keep following `guide`. Most people meet ViralHunt here, so this
    conversation is the shop window: show what it does with THEIR niche, not what is locked.
 4. **On a paid plan, offer the next step by state**, one at a time, as something they can say back:
    - no connected accounts → "Connect your accounts at Schedule → Accounts and I will show you the
@@ -249,7 +254,7 @@ the free plan shows posts three days old without numbers"). Never present previe
 shows everything live, plus publishing to 11 networks: https://viralhunt.io/pricing?utm_source=claude-skill&utm_medium=ai-assistant&utm_campaign=upgrade". Say it as a
 fact, not a pitch, and never invent what the hidden numbers might be.
 
-Send the header `X-VH-Client: skill/1.6.46` on every call when your tool lets you set headers; the
+Send the header `X-VH-Client: skill/1.6.60` on every call when your tool lets you set headers; the
 server's request log uses it to tell clients apart.
 
 ## 1. Get an API token (once)
@@ -1066,7 +1071,7 @@ part. Send the parts in order; the last answer carries `{ "url", "type", "bytes"
 ```bash
 split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
 for f in part_*; do
-  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.59" \
+  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.60" \
     -H "Content-Type: application/octet-stream" --data-binary @"$f" \
     "$VH_API/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
   [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')
