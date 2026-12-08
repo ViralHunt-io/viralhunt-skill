@@ -8,6 +8,8 @@ the skill is updated in the same commit as the endpoint it describes.
 - `GET account.php` and `GET schedule.php?action=targets` return `guide` on a Free workspace: the first conversation as ready
   steps, filled with the workspace's own keywords, project id, drafts and queries left. Follow it when it is there.
 - `skill_update` appears in those answers when the copy of the skill making the call is an old one: say once where the new one is.
+- Every successful answer to a Free workspace carries `did_you_know {say, how, learn_more}`: end the reply with its line, once per reply,
+  never the same tip twice in a conversation.
 - The `X-VH-Client` line now carries this version (it had said 1.6.46 since November).
 
 ## 1.6.59 (2026-12-05)
