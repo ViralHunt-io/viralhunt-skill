@@ -7,7 +7,7 @@
 <p align="center">
   <b>Give your AI agent a social media department.</b><br>
   Find what is going viral on 12 networks, make the image on the brand's templates, leave it as a draft for a human to approve,<br>
-  translate it, and publish or schedule it on 11 networks. One skill file, one API token.
+  translate it, and publish or schedule it on 11 networks. In Claude you sign in once: no API key to copy.
 </p>
 
 <p align="center">
@@ -70,7 +70,14 @@ npx -y skills add viralhunt-io/viralhunt-skill
 system instruction. It is self-contained; it needs only HTTPS access to `https://viralhunt.io/tool/api/v1/`
 and a token.
 
-**Get a token in two minutes**
+**In Claude: sign in, no key**
+
+The plugin brings ViralHunt's connector (`https://viralhunt.io/mcp`). The first time you ask for something, Claude opens a
+sign-in page; sign in or make a free account there (Google or email, no card), choose what the assistant may do, and you
+are connected. In Claude Code the same sign-in is at `/mcp` → `viralhunt` → Authenticate. Run `/viralhunt:start` for a
+guided first conversation.
+
+**Other agents: get a token in two minutes**
 
 1. Create the account at **https://viralhunt.io/claude?utm_source=github&utm_medium=directory&utm_campaign=skill-readme**. The Free plan is free forever, no card, 24
    content queries a day.
@@ -319,7 +326,7 @@ as a draft you open and edit in the app. Type
 
 The skill follows the API. When an endpoint changes, `SKILL.md` changes in the same commit and the version
 moves in its frontmatter, in `.claude-plugin/plugin.json` and in [CHANGELOG.md](CHANGELOG.md). Current
-version **1.6.60** (2026-12-05). The source of truth is the ViralHunt application repository; this repository
+version **1.6.61** (2026-12-12). The source of truth is the ViralHunt application repository; this repository
 is its public mirror, refreshed on every release.
 
 Siblings: the [MCP server](https://github.com/viralhunt-io/viralhunt-mcp) (`viralhunt-mcp` on npm, listed
@@ -336,11 +343,11 @@ on the Official MCP Registry) exposes the same API as 32 tools.
 
 ## What this plugin runs, sends and fetches
 
-It contains one skill (instructions) and one command; no hooks, no local servers, no scripts. Following
-the skill, the agent sends HTTPS requests to `https://viralhunt.io/tool/api/v1/` with the user's own
-ViralHunt token in the Authorization header, and to nowhere else. It reads trends, templates, drafts
-and account data from that API, and writes posts, drafts, reviews and cards there, always inside the
-user's own ViralHunt organization. Nothing runs on the user's machine beyond the agent's own HTTP calls.
+It contains one skill (instructions), its commands, and the declaration of one remote connector (`.mcp.json` →
+`https://viralhunt.io/mcp`, signed in through OAuth with PKCE on viralhunt.io); no hooks, no local servers, no scripts, no
+secrets in any file. Through the connector, or following the skill with a token the user already has, the agent talks only to
+viralhunt.io: it reads trends, templates, drafts and account data, and writes posts, drafts, reviews and cards, always inside
+the user's own ViralHunt organization and within the permissions they ticked at sign-in. Nothing runs on the user's machine.
 
 ## License
 

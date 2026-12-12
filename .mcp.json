@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "viralhunt": {
+      "type": "http",
+      "url": "https://viralhunt.io/mcp"
+    }
+  }
+}

@@ -3,6 +3,14 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.61 (2026-12-12)
+
+- The plugin brings ViralHunt's connector (`.mcp.json` → `https://viralhunt.io/mcp`): the first use is a sign-in, with a free
+  account made on that page. No API key to create, copy or paste.
+- `/viralhunt:start` and "The first conversation" use the connector when it is there and never ask for a key; a `vhk_` token is
+  for agents and scripts that have no connector.
+- Section 1 says how the connector's tools map to the endpoints this document describes.
+
 ## 1.6.60 (2026-12-08)
 
 - `GET account.php` and `GET schedule.php?action=targets` return `guide` on a Free workspace: the first conversation as ready

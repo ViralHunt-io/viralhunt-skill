@@ -66,7 +66,9 @@ this instead of listing endpoints:
 1. **Say what you can do in three lines**, in the user's language: find what is viral and rising;
    make the image on their brand's templates and leave complete posts as drafts they approve;
    publish or schedule on their connected accounts, and translate into their other language.
-2. **Find out where they are**, without asking what you can read: with no token, send them to
+2. **Find out where they are**, without asking what you can read. If the ViralHunt connector tools
+   are available (section 1), use them and never ask for a key: the first call opens a sign-in, and
+   a free account is made on that page. With no connector and no token, send them to
    https://viralhunt.io/claude?utm_source=claude-skill&utm_medium=ai-assistant&utm_campaign=onboarding (free, no card) and ask for the `vhk_` token when they have it. With
    a token, `GET account.php` (plan and quota), then `GET schedule.php?action=targets` (projects,
    connected accounts, `needs_reconnect`). Say in one line what that means for them: "Free plan, 24
@@ -261,12 +263,28 @@ adds). After you have answered what the person asked, end your reply with `say` 
 as a friendly aside. One tip per reply (several answers in one reply: use the last), never the same
 tip twice in a conversation, never before the answer. A paid plan never receives the field.
 
-Send the header `X-VH-Client: skill/1.6.60` on every call when your tool lets you set headers; the
+Send the header `X-VH-Client: skill/1.6.61` on every call when your tool lets you set headers; the
 server's request log uses it to tell clients apart.
 
-## 1. Get an API token (once)
+## 1. Connect: a sign-in first, an API token only when there is no connector
 
-Every call needs a personal token. The user creates one at
+**The connector (no key).** The Claude plugin brings ViralHunt's connector, `https://viralhunt.io/mcp`.
+When your tools include names that contain `viralhunt_` (`viralhunt_account`, `viralhunt_trending`,
+`viralhunt_schedule`, `viralhunt_get_template` …), work through those tools:
+
+- Do not ask for an API key and do not send the person to make one. The first call opens a sign-in
+  page; the person signs in, or makes a free account there with Google or an email (no card), ticks
+  what you may do, and you are connected. In Claude Code the same sign-in is at `/mcp` → `viralhunt`
+  → Authenticate. Say it in one line and continue when it is done.
+- The sign-in lasts 30 days. On an authorization error, ask them to sign in again the same way.
+- Everything in this document holds: the tools call the same API, with the same plans, limits,
+  roles and review rules. Where a section shows a `GET` or `POST`, use the tool of the same name
+  when there is one (`trending.php` → `viralhunt_trending`, `schedule.php?action=targets` →
+  `viralhunt_targets`, `templates.php` → `viralhunt_list_templates` / `viralhunt_get_template`).
+- An answer may end with a `WHAT TO DO NEXT` or `BEFORE YOU FINISH YOUR REPLY` note: do what it says.
+
+**An API token (no connector).** Another agent, a script, or a task the tools do not cover calls the
+REST API with a personal token. The user creates one at
 **https://viralhunt.io → Account → API Access** (`/tool/api-tokens.php`, owner or admin), then
 gives it to you. It looks like `vhk_...`. If the user has no account, send them to
 **https://viralhunt.io/claude?utm_source=claude-skill&utm_medium=ai-assistant&utm_campaign=onboarding**: the Free plan is free forever, no card, and comes with a key.
@@ -1078,7 +1096,7 @@ part. Send the parts in order; the last answer carries `{ "url", "type", "bytes"
 ```bash
 split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
 for f in part_*; do
-  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.60" \
+  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.61" \
     -H "Content-Type: application/octet-stream" --data-binary @"$f" \
     "$VH_API/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
   [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')
