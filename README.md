@@ -326,7 +326,7 @@ as a draft you open and edit in the app. Type
 
 The skill follows the API. When an endpoint changes, `SKILL.md` changes in the same commit and the version
 moves in its frontmatter, in `.claude-plugin/plugin.json` and in [CHANGELOG.md](CHANGELOG.md). Current
-version **1.6.61** (2026-12-12). The source of truth is the ViralHunt application repository; this repository
+version **1.6.62** (2026-12-12). The source of truth is the ViralHunt application repository; this repository
 is its public mirror, refreshed on every release.
 
 Siblings: the [MCP server](https://github.com/viralhunt-io/viralhunt-mcp) (`viralhunt-mcp` on npm, listed

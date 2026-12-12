@@ -3,6 +3,11 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
+## 1.6.62 (2026-12-12)
+
+- The upload example shows the placeholder `YOUR_API_KEY` and the API address in full; no example reads a variable from the
+  person's machine.
+
 ## 1.6.61 (2026-12-12)
 
 - The plugin brings ViralHunt's connector (`.mcp.json` → `https://viralhunt.io/mcp`): the first use is a sign-in, with a free

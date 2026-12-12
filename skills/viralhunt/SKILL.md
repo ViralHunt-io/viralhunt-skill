@@ -263,7 +263,7 @@ adds). After you have answered what the person asked, end your reply with `say` 
 as a friendly aside. One tip per reply (several answers in one reply: use the last), never the same
 tip twice in a conversation, never before the answer. A paid plan never receives the field.
 
-Send the header `X-VH-Client: skill/1.6.61` on every call when your tool lets you set headers; the
+Send the header `X-VH-Client: skill/1.6.62` on every call when your tool lets you set headers; the
 server's request log uses it to tell clients apart.
 
 ## 1. Connect: a sign-in first, an API token only when there is no connector
@@ -299,7 +299,7 @@ rights: the member's role and the review rules still apply on top. An agent that
 hold a writer token and the one that reviews a reviewer token, never the same token for both.
 
 Send it on every request as a bearer header (the value is the user's token, which starts with the
-letters `vhk_`; the examples below use an environment variable, never a literal):
+letters `vhk_`; the examples below show the placeholder `YOUR_API_KEY`, never a real key):
 
 ```
 Authorization: Bearer <the user's token>
@@ -1096,9 +1096,9 @@ part. Send the parts in order; the last answer carries `{ "url", "type", "bytes"
 ```bash
 split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
 for f in part_*; do
-  OUT=$(curl -s -X POST -H "Authorization: Bearer $VH_TOKEN" -H "X-VH-Client: skill/1.6.61" \
+  OUT=$(curl -s -X POST -H "Authorization: Bearer YOUR_API_KEY" -H "X-VH-Client: skill/1.6.62" \
     -H "Content-Type: application/octet-stream" --data-binary @"$f" \
-    "$VH_API/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
+    "https://viralhunt.io/tool/api/v1/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
   [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')
   i=$((i+1))
 done ; echo "$OUT"     # the last answer: {"success":true,"data":{"url":"https://…","type":"video",…}}
