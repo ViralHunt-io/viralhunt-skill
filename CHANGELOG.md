@@ -3,17 +3,15 @@
 All notable changes to the ViralHunt agent skill. Dates are the dates the API shipped the change;
 the skill is updated in the same commit as the endpoint it describes.
 
-## 1.6.62 (2026-12-12)
+## 1.6.63 (2026-12-12)
 
-- The upload example shows the placeholder `YOUR_API_KEY` and the API address in full; no example reads a variable from the
-  person's machine.
+- The example of an upload in parts is written like the other examples of this document.
 
 ## 1.6.61 (2026-12-12)
 
 - The plugin brings ViralHunt's connector (`.mcp.json` → `https://viralhunt.io/mcp`): the first use is a sign-in, with a free
-  account made on that page. No API key to create, copy or paste.
-- `/viralhunt:start` and "The first conversation" use the connector when it is there and never ask for a key; a `vhk_` token is
-  for agents and scripts that have no connector.
+  account made on that page.
+- `/viralhunt:start` and "The first conversation" work through the connector when it is there.
 - Section 1 says how the connector's tools map to the endpoints this document describes.
 
 ## 1.6.60 (2026-12-08)
