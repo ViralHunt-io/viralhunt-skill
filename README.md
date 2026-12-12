@@ -26,7 +26,7 @@
   <a href="#capabilities">Capabilities</a> ·
   <a href="#guardrails">Guardrails</a> ·
   <a href="https://viralhunt.io/api">API docs</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="https://viralhunt.io/updates">What is new</a>
 </p>
 
 ---
@@ -325,8 +325,8 @@ as a draft you open and edit in the app. Type
 ## Versioning and mirrors
 
 The skill follows the API. When an endpoint changes, `SKILL.md` changes in the same commit and the version
-moves in its frontmatter, in `.claude-plugin/plugin.json` and in [CHANGELOG.md](CHANGELOG.md). Current
-version **1.6.63** (2026-12-12). The source of truth is the ViralHunt application repository; this repository
+moves in its frontmatter and in `.claude-plugin/plugin.json`; what changed is listed at https://viralhunt.io/updates. Current
+version **1.6.64** (2026-12-12). The source of truth is the ViralHunt application repository; this repository
 is its public mirror, refreshed on every release.
 
 Siblings: the [MCP server](https://github.com/viralhunt-io/viralhunt-mcp) (`viralhunt-mcp` on npm, listed

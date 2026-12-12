@@ -263,7 +263,7 @@ adds). After you have answered what the person asked, end your reply with `say` 
 as a friendly aside. One tip per reply (several answers in one reply: use the last), never the same
 tip twice in a conversation, never before the answer. A paid plan never receives the field.
 
-Send the header `X-VH-Client: skill/1.6.63` on every call when your tool lets you set headers; the
+Send the header `X-VH-Client: skill/1.6.64` on every call when your tool lets you set headers; the
 server's request log uses it to tell clients apart.
 
 ## 1. Connect: a sign-in first, an API token only when there is no connector
@@ -1093,16 +1093,15 @@ part as the body (`Content-Type: application/octet-stream`); each part at most
 `targets.upload_chunked_max_bytes`. The first answer carries `upload_id`: pass it on every later
 part. Send the parts in order; the last answer carries `{ "url", "type", "bytes" }`.
 
-```bash
-split -b 4m clip.mp4 part_ ; T=$(ls part_* | wc -l | tr -d ' ') ; i=0 ; ID=""
-for f in part_*; do
-  OUT=$(curl -s -X POST -H "Authorization: Bearer <the user's token>" -H "X-VH-Client: skill/1.6.63" \
-    -H "Content-Type: application/octet-stream" --data-binary @"$f" \
-    "https://viralhunt.io/tool/api/v1/schedule.php?action=upload_chunk&filename=clip.mp4&index=$i&total=$T${ID:+&upload_id=$ID}")
-  [ -z "$ID" ] && ID=$(printf '%s' "$OUT" | sed -n 's/.*"upload_id":"\([a-f0-9]*\)".*/\1/p')
-  i=$((i+1))
-done ; echo "$OUT"     # the last answer: {"success":true,"data":{"url":"https://…","type":"video",…}}
 ```
+curl -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/octet-stream" \
+  --data-binary @part_00 \
+  "https://viralhunt.io/tool/api/v1/schedule.php?action=upload_chunk&filename=clip.mp4&index=0&total=5"
+```
+
+Cut the file into parts of 4 MB, send part 0 as above, read `upload_id` from its answer, then send parts
+1, 2, … in order with `&index=N&upload_id=<that id>` added. The answer to the last part is
+`{"success":true,"data":{"url":"https://…","type":"video",…}}`.
 
 A part whose answer you did not get can be sent again: it is not stored twice (`repeated: true`),
 and the last part sent again answers the same url. `409 out_of_order` carries
